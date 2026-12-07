@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>経理パーソン診断</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans JP", sans-serif;
+    background: linear-gradient(180deg, #f0f4f8 0%, #e8eef5 100%);
+    color: #1a3a5c;
+    line-height: 1.6;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    margin: 40px 0 16px;
+    color: #1a3a5c;
+  }
+  .subtitle {
+    text-align: center;
+    color: #4a6b8a;
+    margin-bottom: 32px;
+    font-size: 15px;
+  }
+  .visual {
+    text-align: center;
+    font-size: 48px;
+    margin: 20px 0 32px;
+    letter-spacing: 8px;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 18px 16px;
+    margin: 12px 0;
+    background: #fff;
+    border: 1px solid #d0dce8;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #1a3a5c;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(26,58,92,0.08);
+    transition: all 0.2s;
+  }
+  .btn:active, .btn:hover {
+    background: #f7fbff;
+    border-color: #2c7a7b;
+    transform: translateY(-1px);
+  }
+  .btn-primary {
+    background: #1a3a5c;
+    color: #fff;
+    text-align: center;
+    font-weight: 700;
+    border: none;
+  }
+  .btn-primary:hover { background: #0f2a45; }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid #a0b4c8;
+    text-align: center;
+    color: #4a6b8a;
+    font-size: 14px;
+    padding: 12px;
+  }
+  .progress {
+    text-align: center;
+    font-size: 14px;
+    color: #4a6b8a;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+  .progress-bar {
+    height: 6px;
+    background: #e0e8f0;
+    border-radius: 3px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #2c7a7b;
+    transition: width 0.3s;
+  }
+  #question-text {
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0 0 24px;
+    line-height: 1.5;
+  }
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px 20px;
+    box-shadow: 0 4px 16px rgba(26,58,92,0.1);
+    margin-bottom: 20px;
+  }
+  .result-type {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a3a5c;
+    margin: 0 0 8px;
+  }
+  .result-catch {
+    font-size: 16px;
+    color: #2c7a7b;
+    font-weight: 500;
+    margin: 0 0 20px;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a3a5c;
+    margin: 16px 0 6px;
+    border-left: 3px solid #2c7a7b;
+    padding-left: 8px;
+  }
+  .section-text {
+    font-size: 14px;
+    color: #334e68;
+    margin: 0 0 12px;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: #8aa0b8;
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- スタート画面 -->
+  <div id="start-screen" class="screen active">
+    <h1>経理パーソン診断</h1>
+    <p class="subtitle">あなたの強みと適性がわかる<br>全10問のタイプ診断</p>
+    <div class="visual">📊 🧮 📑</div>
+    <button class="btn btn-primary" onclick="startQuiz()">診断を始める</button>
+    <p class="footer-note">個人情報は一切収集しません。結果は端末上で判定されます。</p>
+  </div>
+
+  <!-- 質問画面 -->
+  <div id="quiz-screen" class="screen">
+    <div class="progress" id="progress-text">1 / 10</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+    <h2 id="question-text"></h2>
+    <div id="options"></div>
+    <button class="btn btn-secondary" id="back-btn" onclick="goBack()" style="display:none;">← 前の質問に戻る</button>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="result-screen" class="screen">
+    <div class="result-card">
+      <div class="result-type" id="result-type"></div>
+      <div class="result-catch" id="result-catch"></div>
+      <div class="section-title">性格・仕事の特徴</div>
+      <p class="section-text" id="result-personality"></p>
+      <div class="section-title">得意な業務</div>
+      <p class="section-text" id="result-strong-tasks"></p>
+      <div class="section-title">仕事上の強み</div>
+      <p class="section-text" id="result-strengths"></p>
+      <div class="section-title">弱点・注意点</div>
+      <p class="section-text" id="result-weaknesses"></p>
+      <div class="section-title">向いているキャリア</div>
+      <p class="section-text" id="result-career"></p>
+      <div class="section-title">他の経理タイプとの相性</div>
+      <p class="section-text" id="result-compatibility"></p>
+    </div>
+    <button class="btn btn-primary" onclick="shareX()">Xで結果をシェアする</button>
+    <button class="btn btn-secondary" onclick="restart()">もう一度診断する</button>
+  </div>
+</div>
+
+<script>
+const types = [
+  {
+    name: "財務会計職人タイプ",
+    catch: "数字の職人。正確さこそが正義",
+    personality: "細部にこだわり、ミスを許さない完璧主義者。会計基準やルールを深く理解し、着実に積み上げることを好む。",
+    strongTasks: "個別財務諸表の作成、勘定科目の整理、会計基準の適用判断、注記作成",
+    strengths: "極めて高い正確性、深い専門知識、ルール遵守力",
+    weaknesses: "スピードより正確さを優先しすぎる、変化への対応が慎重になりがち",
+    career: "財務会計スペシャリスト、監査法人出身の経理担当、基準対応責任者",
+    compatibility: "高速仕訳マスターと相性◎（正確さとスピードの補完）、DX職人とは補完関係"
+  },
+  {
+    name: "税金マスタータイプ",
+    catch: "税制を武器にする戦略家",
+    personality: "税務の最適解を追求するのが好き。規定や判例を調べ、合法的な節税や税効果を考えることに情熱を持つ。",
+    strongTasks: "法人税・消費税申告、税効果会計、税務調査対応、税制改正対応",
+    strengths: "税務知識の深さ、戦略的思考、リスクとリターンのバランス感覚",
+    weaknesses: "税務以外の領域への関心が薄くなりがち",
+    career: "税務担当、税理士法人との窓口、CFO候補の税務スペシャリスト",
+    compatibility: "財務会計職人と相性◎、IR開示とは数字の正確性で補完"
+  },
+  {
+    name: "高速仕訳処理マスタータイプ",
+    catch: "速さこそが正義。大量処理のプロ",
+    personality: "正確さを保ちながら処理速度を極めるタイプ。ルーティンを効率化し、時間を生み出すことに喜びを感じる。",
+    strongTasks: "大量仕訳入力、月次処理の高速化、仕訳チェック、業務効率化",
+    strengths: "処理速度、集中力、ルーティン最適化能力",
+    weaknesses: "分析や改善より処理を優先しがち",
+    career: "経理オペレーションリーダー、シェアードサービス、自動化推進担当",
+    compatibility: "決算番長・DX職人と相性◎"
+  },
+  {
+    name: "決算番長タイプ",
+    catch: "決算を締める指揮官",
+    personality: "全体を見渡し、スケジュール通りに決算を完了させることに誇りを持つ。チームをまとめる力が強い。",
+    strongTasks: "月次・年次決算進行管理、決算スケジュール策定、関係者調整",
+    strengths: "リーダーシップ、スケジュール管理、全体最適思考",
+    weaknesses: "細かい作業より管理に偏りがち",
+    career: "経理マネージャー、決算責任者、管理職",
+    compatibility: "事業部の右腕・スーパーマンと相性良好"
+  },
+  {
+    name: "業務改善・DX職人タイプ",
+    catch: "仕組みで解決する改善のプロ",
+    personality: "手作業を嫌い、システムやプロセスで根本解決することを好む。新しいツールを積極的に取り入れる。",
+    strongTasks: "業務フロー改善、RPA・システム導入、Excel脱却、データ活用基盤構築",
+    strengths: "改善志向、テクノロジー適応力、仕組み化能力",
+    weaknesses: "完璧な仕組みを求めすぎて着手が遅れることがある",
+    career: "経理DX推進、業務改善担当、経理システム企画",
+    compatibility: "高速仕訳マスター・FP&Aと相性◎"
+  },
+  {
+    name: "連結・海外経理スペシャリストタイプ",
+    catch: "国境を越える会計の専門家",
+    personality: "複雑な連結やIFRS、海外子会社対応に強い興味を持つ。国際的な基準を使いこなすことにやりがいを感じる。",
+    strongTasks: "連結決算、IFRS対応、海外子会社管理、外貨換算",
+    strengths: "複雑な基準への対応力、国際感覚、論理的思考",
+    weaknesses: "国内の日常業務への関心が相対的に低くなりやすい",
+    career: "連結担当、海外経理、グローバル経理マネージャー",
+    compatibility: "財務会計職人・IR開示と相性良好"
+  },
+  {
+    name: "内部統制・監査防衛タイプ",
+    catch: "リスクを防ぐ守護者",
+    personality: "内部統制の整備と監査対応に強みを発揮。リスクを先読みし、説明責任を果たすことを重視する。",
+    strongTasks: "内部統制評価、監査対応、プロセス文書化、リスク管理",
+    strengths: "リスク感度、説明力、ルール設計力",
+    weaknesses: "スピードより安全性を優先しすぎることがある",
+    career: "内部監査、内部統制担当、監査対応責任者",
+    compatibility: "財務会計職人・決算番長と相性◎"
+  },
+  {
+    name: "FP&A・経営分析タイプ",
+    catch: "数字で経営を動かす分析家",
+    personality: "数字の裏側にある経営課題を読み解くのが好き。予実分析や経営層への提案にやりがいを感じる。",
+    strongTasks: "予実管理、経営分析、KPI設計、経営報告資料作成",
+    strengths: "分析力、提案力、経営視点",
+    weaknesses: "日常の仕訳処理より分析を優先しがち",
+    career: "FP&A、経営企画、CFO候補",
+    compatibility: "事業部の右腕・スーパーマンと相性抜群"
+  },
+  {
+    name: "事業部の右腕タイプ",
+    catch: "現場に寄り添う経理パートナー",
+    personality: "事業部の現場に入り込み、数字面でサポートすることに喜びを感じる。コミュニケーション能力が高い。",
+    strongTasks: "事業部予算策定サポート、現場との数字コミュニケーション、原価分析",
+    strengths: "コミュニケーション力、現場理解、信頼構築力",
+    weaknesses: "専門性の深掘りより関係構築を優先しがち",
+    career: "事業部経理、ビジネスパートナー、事業企画サポート",
+    compatibility: "FP&A・決算番長と相性◎"
+  },
+  {
+    name: "IR・開示スペシャリストタイプ",
+    catch: "数字を物語に変える伝達者",
+    personality: "投資家やステークホルダーにわかりやすく数字を伝えることに情熱を持つ。開示の正確性と表現力を両立させる。",
+    strongTasks: "有価証券報告書作成、IR資料作成、開示チェック、説明資料作成",
+    strengths: "表現力、正確性、ステークホルダー視点",
+    weaknesses: "内部処理より対外発信を優先しがち",
+    career: "IR担当、開示担当、コーポレートコミュニケーション",
+    compatibility: "財務会計職人・税金マスターと相性良好"
+  },
+  {
+    name: "財務・資金繰り番人タイプ",
+    catch: "会社の血液を守る番人",
+    personality: "キャッシュフローと資金繰りを最優先に考える。銀行対応や資金調達に強みを持つ。",
+    strongTasks: "資金繰り管理、キャッシュフロー予測、銀行対応、資金調達サポート",
+    strengths: "資金感覚、危機管理能力、交渉力",
+    weaknesses: "会計処理より資金管理を優先しがち",
+    career: "財務担当、資金管理責任者、CFO候補",
+    compatibility: "決算番長・FP&Aと相性◎"
+  },
+  {
+    name: "経理界のスーパーマンタイプ",
+    catch: "全方位に強いオールラウンダー",
+    personality: "特定分野だけでなく、複数の領域に高い適性を持つ。状況に応じて柔軟に役割を変えられる。",
+    strongTasks: "幅広い経理業務全般、横断的なプロジェクト、経営層サポート",
+    strengths: "幅広い知識、適応力、総合力、リーダーシップ",
+    weaknesses: "専門性を深掘りする機会が相対的に少なくなる可能性",
+    career: "経理部長、CFO候補、経営企画兼務",
+    compatibility: "ほぼすべてのタイプと良好な相性"
+  }
+];
+
+const questions = [
+  {
+    text: "仕事で最もやりがいを感じるのはどれですか？",
+    options: [
+      { text: "正確な数字を積み上げ、完璧な財務諸表を作ること", scores: {0:4} },
+      { text: "税制を駆使して最適な解決策を導くこと", scores: {1:4} },
+      { text: "大量の仕訳を素早く正確に処理すること", scores: {2:4} },
+      { text: "チームを率いて決算をスムーズに締めること", scores: {3:4} }
+    ]
+  },
+  {
+    text: "業務で得意だと感じる領域は？",
+    options: [
+      { text: "業務プロセスの改善と自動化・システム化", scores: {4:4} },
+      { text: "連結決算や海外子会社の複雑な会計処理", scores: {5:4} },
+      { text: "内部統制の整備と監査対応", scores: {6:4} },
+      { text: "数字から経営課題を読み解く分析", scores: {7:4} }
+    ]
+  },
+  {
+    text: "他部署との関わり方で好きなスタイルは？",
+    options: [
+      { text: "事業部の現場に寄り添い、サポートする", scores: {8:4} },
+      { text: "投資家向けの開示資料作成やIR対応", scores: {9:4} },
+      { text: "資金繰りや銀行対応などの財務戦略", scores: {10:4} },
+      { text: "何でも相談されるオールラウンダーとして動く", scores: {11:4} }
+    ]
+  },
+  {
+    text: "仕事で優先したいことは？",
+    options: [
+      { text: "正確さと会計基準の徹底遵守", scores: {0:3, 6:1} },
+      { text: "節税や税効果の最適化", scores: {1:3, 0:1} },
+      { text: "処理速度の向上と効率化", scores: {2:3, 4:1} },
+      { text: "全体最適とチームのリーダーシップ", scores: {3:3, 11:1} }
+    ]
+  },
+  {
+    text: "ツールや方法で好むのは？",
+    options: [
+      { text: "Excelや手作業で精緻に仕上げる", scores: {0:2, 2:2} },
+      { text: "税務ソフトや規定の徹底調査", scores: {1:3, 0:1} },
+      { text: "RPAや自動化ツールの活用", scores: {4:3, 2:1} },
+      { text: "BIツールや分析ダッシュボード", scores: {7:3, 4:1} }
+    ]
+  },
+  {
+    text: "複雑さや国際的な業務についてどう思う？",
+    options: [
+      { text: "国内基準を深く極める方が好き", scores: {0:2, 1:1} },
+      { text: "税務の複雑さを解決するのが面白い", scores: {1:3} },
+      { text: "海外子会社や連結の複雑さに挑戦したい", scores: {5:4} },
+      { text: "複数領域を横断して対応するのが得意", scores: {11:3, 5:1} }
+    ]
+  },
+  {
+    text: "コントロールや説明責任について",
+    options: [
+      { text: "監査法人とのやり取りが得意", scores: {6:4} },
+      { text: "事業部の数字を一緒に見てサポートしたい", scores: {8:3, 7:1} },
+      { text: "開示資料の正確性を徹底したい", scores: {9:3, 6:1} },
+      { text: "資金管理の安全性を最優先にしたい", scores: {10:3, 6:1} }
+    ]
+  },
+  {
+    text: "分析や戦略的な業務への興味は？",
+    options: [
+      { text: "詳細な勘定分析を丁寧に行う", scores: {0:2, 7:2} },
+      { text: "経営層への報告資料作成が好き", scores: {7:4} },
+      { text: "事業部の予算策定をサポートしたい", scores: {8:3, 7:1} },
+      { text: "全体を俯瞰したアドバイスがしたい", scores: {11:2, 7:2} }
+    ]
+  },
+  {
+    text: "締め作業やスピード感について",
+    options: [
+      { text: "丁寧なチェックを徹底する", scores: {0:3, 3:1} },
+      { text: "高速処理で時間を生み出す", scores: {2:3, 4:1} },
+      { text: "決算全体の進行管理が得意", scores: {3:4} },
+      { text: "改善しながら効率的に締める", scores: {4:2, 3:2} }
+    ]
+  },
+  {
+    text: "将来のキャリアで目指したい方向性は？",
+    options: [
+      { text: "一つの専門分野を極めるスペシャリスト", scores: {0:2, 1:1, 5:1} },
+      { text: "事業部や経営に近い立場で貢献したい", scores: {8:2, 7:2} },
+      { text: "資金や財務戦略で会社を支えたい", scores: {10:3, 3:1} },
+      { text: "幅広い分野で活躍するゼネラリスト", scores: {11:4} }
+    ]
+  }
+];
+
+let current = 0;
+let scores = new Array(12).fill(0);
+let history = [];
+
+function startQuiz() {
+  document.getElementById('start-screen').classList.remove('active');
+  document.getElementById('quiz-screen').classList.add('active');
+  current = 0;
+  scores = new Array(12).fill(0);
+  history = [];
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById('question-text').textContent = q.text;
+  document.getElementById('progress-text').textContent = `${current + 1} / 10`;
+  document.getElementById('progress-fill').style.width = `${((current + 1) / 10) * 100}%`;
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(idx);
+    optionsDiv.appendChild(btn);
+  });
+  document.getElementById('back-btn').style.display = current > 0 ? 'block' : 'none';
+}
+
+function selectOption(idx) {
+  const opt = questions[current].options[idx];
+  Object.entries(opt.scores).forEach(([type, pts]) => {
+    scores[type] += pts;
+  });
+  history.push({ q: current, opt: idx });
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function goBack() {
+  if (history.length === 0) return;
+  const last = history.pop();
+  const opt = questions[last.q].options[last.opt];
+  Object.entries(opt.scores).forEach(([type, pts]) => {
+    scores[type] -= pts;
+  });
+  current = last.q;
+  showQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').classList.remove('active');
+  document.getElementById('result-screen').classList.add('active');
+
+  const maxScore = Math.max(...scores);
+  const candidates = scores.map((s, i) => s === maxScore ? i : -1).filter(i => i >= 0);
+  let resultIdx;
+  if (candidates.length === 1) {
+    resultIdx = candidates[0];
+  } else if (candidates.includes(11)) {
+    resultIdx = 11; // スーパーマン優先
+  } else {
+    resultIdx = candidates[0];
+  }
+
+  const t = types[resultIdx];
+  document.getElementById('result-type').textContent = t.name;
+  document.getElementById('result-catch').textContent = t.catch;
+  document.getElementById('result-personality').textContent = t.personality;
+  document.getElementById('result-strong-tasks').textContent = t.strongTasks;
+  document.getElementById('result-strengths').textContent = t.strengths;
+  document.getElementById('result-weaknesses').textContent = t.weaknesses;
+  document.getElementById('result-career').textContent = t.career;
+  document.getElementById('result-compatibility').textContent = t.compatibility;
+}
+
+function shareX() {
+  const typeName = document.getElementById('result-type').textContent;
+  const url = location.href.split('?')[0];
+  const text = `私の経理パーソンタイプは「${typeName}」でした！ #経理パーソン診断 ${url}`;
+  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+  window.open(shareUrl, '_blank');
+}
+
+function restart() {
+  document.getElementById('result-screen').classList.remove('active');
+  document.getElementById('start-screen').classList.add('active');
+}
+</script>
+</body>
+</html>
